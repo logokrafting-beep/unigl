@@ -24,16 +24,24 @@ unigl::Color unigl::blend(const Color& c1, const Color& c2) {
 std::string unigl::loadFile(const std::string& path) {
     std::ifstream f(path);
     if (!f) {
+        uni::log(uni::LOG_ERROR, "Can't open file, by path: /", path);
         return {};
     }
     std::stringstream ss;
     ss << f.rdbuf();
+    uni::log(uni::LOG_INFO, "File loaded by path: /", path);
+
+    f.close();
     return ss.str();
 }
 
-unigl::Shader::Shader(const std::string& vsPath, const std::string& fsPath) {
+unigl::Shader::Shader(const std::string& vsPath, const std::string& fsPath) 
+    : vsPath(vsPath)
+    , fsPath(fsPath) 
+{
     std::string vsSrc = loadFile(vsPath);
     std::string fsSrc = loadFile(fsPath);
+
     if (vsSrc.empty() || fsSrc.empty()) {
         uni::log(uni::LOG_FAIL, "Shader source load failed");
         return;
@@ -51,7 +59,11 @@ unigl::Shader::~Shader() {
     }
 }
 
-unigl::Shader::Shader(Shader&& other) noexcept : program(other.program) {
+unigl::Shader::Shader(Shader&& other) noexcept
+    : program(other.program)
+    , vsPath(std::move(other.vsPath))
+    , fsPath(std::move(other.fsPath)) 
+{
     other.program = 0;
 }
 
@@ -59,6 +71,8 @@ unigl::Shader& unigl::Shader::operator=(Shader&& other) noexcept {
     if (this != &other) {
         if (program) glDeleteProgram(program);
         program = other.program;
+        vsPath = std::move(other.vsPath);
+        fsPath = std::move(other.fsPath);
         other.program = 0;
     }
     return *this;
@@ -127,6 +141,9 @@ GLuint unigl::createProgram(const char* vsSrc, const char* fsSrc) {
     return prog;
 }
 
+void unigl::Drawable::addShader(Shader& newShader) {
+    shader = &newShader;
+}
 
 void unigl::Line::draw(Window& window) const {
     const float vertices[4] = { p0.x, p0.y, p1.x, p1.y };
@@ -135,9 +152,11 @@ void unigl::Line::draw(Window& window) const {
     glBufferSubData(GL_ARRAY_BUFFER, 0, sizeof(vertices), vertices);
 
     Shader& sh = shader ? *shader : window.getDefaultShader();
-    sh.use();
-    sh.setVec2("uResolution", (float)window.getWidth(), (float)window.getHeight());
-    sh.setColor("uColor", c);
+    if (&sh == &window.getDefaultShader()) {
+        sh.use();
+        sh.setVec2("uResolution", (float)window.getWidth(), (float)window.getHeight());
+        sh.setColor("uColor", c);
+    }
 
     glBindVertexArray(window.getVao());
     glDrawArrays(GL_LINES, 0, 2);
@@ -154,9 +173,11 @@ void unigl::Triangle::draw(Window& window) const {
     glBufferSubData(GL_ARRAY_BUFFER, 0, sizeof(vertices), vertices);
 
     Shader& sh = shader ? *shader : window.getDefaultShader();
-    sh.use();
-    sh.setVec2("uResolution", (float)window.getWidth(), (float)window.getHeight());
-    sh.setColor("uColor", c);
+    if (&sh == &window.getDefaultShader()) {
+        sh.use();
+        sh.setVec2("uResolution", (float)window.getWidth(), (float)window.getHeight());
+        sh.setColor("uColor", c);
+    }
 
     glBindVertexArray(window.getVao());
     glDrawArrays(GL_TRIANGLES, 0, 3);
@@ -174,9 +195,11 @@ void unigl::Rectangle::draw(Window& window) const {
     glBufferSubData(GL_ARRAY_BUFFER, 0, sizeof(vertices), vertices);
 
     Shader& sh = shader ? *shader : window.getDefaultShader();
-    sh.use();
-    sh.setVec2("uResolution", (float)window.getWidth(), (float)window.getHeight());
-    sh.setColor("uColor", c);
+    if (&sh == &window.getDefaultShader()) {
+        sh.use();
+        sh.setVec2("uResolution", (float)window.getWidth(), (float)window.getHeight());
+        sh.setColor("uColor", c);
+    }
 
     glBindVertexArray(window.getVao());
     glDrawArrays(GL_TRIANGLE_STRIP, 0, 4);

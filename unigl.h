@@ -183,11 +183,15 @@ namespace unigl {
     /// Load from file to string (using in shaders loading)
     std::string loadFile(const std::string& path);
     
-    /// 
-    struct Shader {
+    /// OpenGL vertex and fragment shader in one
+    class Shader {
+    private:
+        std::string vsPath;
+        std::string fsPath;
+    public:
         GLuint program = 0;
-
-        Shader() = default;
+        
+        Shader() : vsPath(""), fsPath("") {}
         Shader(const std::string& vsPath, const std::string& fsPath);
         ~Shader();
 
@@ -199,14 +203,22 @@ namespace unigl {
         bool valid() const { return program != 0; }
         void use() const { glUseProgram(program); }
 
-        // uniform-хелперы
+        /// Set float value to this shader by his name
         void setFloat(const char* name, float v) const;
+        /// Set vec2 value to this shader by his name
         void setVec2(const char* name, float x, float y) const;
+        /// Set vec3 value to this shader by his name
         void setVec3(const char* name, float x, float y, float z) const;
+        /// Set vec4 value to this shader by his name
         void setVec4(const char* name, float x, float y, float z, float w) const;
+        /// Set color (vec4) value to this shader by his name
         void setColor(const char* name, const Color& c) const;
 
         GLint uniformLocation(const char* name) const;
+
+        // Getters
+        inline std::string getShaderVsPath() const { return vsPath; }
+        inline std::string getShaderFsPath() const { return fsPath; }
     };
 
     GLuint compileShader(GLenum type, const char* src);
@@ -214,9 +226,11 @@ namespace unigl {
 
     class Drawable {
     public:
+        Shader* shader = nullptr;
         virtual ~Drawable() = default;
         virtual void draw(Window& window) const = 0;
-        Shader* shader = nullptr;
+
+        virtual void addShader(Shader& newShader);
     };
 
     class Line : public Drawable {
@@ -260,6 +274,7 @@ namespace unigl {
         Window() = default;
         Window(unsigned const int w, unsigned const int h);
         Window(unsigned const int w, unsigned const int h, const std::string& title, unsigned int flags);
+        //~Window();
 
         void update();
 
@@ -276,11 +291,12 @@ namespace unigl {
         inline int getWidth() const { return width; }
         inline int getHeight() const { return height; }
 
-        //inline GLuint getProgram() const { return program; }
         inline GLuint getVao() const { return vao; }
         inline GLuint getVbo() const { return vbo; }
 
         inline Shader& getDefaultShader() { return defaultShader; }
+        inline std::string getDefaultVsShader() const { return defaultShader.getShaderVsPath(); }
+        inline std::string getDefaultFsShader() const { return defaultShader.getShaderFsPath(); }
 
         inline float getFrameTime() const { return frameTime; }
         
@@ -297,7 +313,6 @@ namespace unigl {
         unsigned int flags;
         bool isOpen;
 
-        //GLuint program = 0;
         GLuint vao = 0;
         GLuint vbo = 0;
 

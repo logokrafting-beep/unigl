@@ -15,8 +15,13 @@ static inline std::string loadFile(const std::string& path) {
 }
 
 unigl::Window::Window(unsigned const int w, unsigned const int h)
-    : isOpen(true), width(w), height(h), title("unigl Renderer"), flags(WINDOW_FLAG_NONE),
-    GLFwindow(nullptr)
+    : isOpen(true)
+    , width(w)
+    , height(h)
+    , title("UNIGL Renderer")
+    , flags(WINDOW_FLAG_NONE)
+    , GLFwindow(nullptr)
+    //, defaultShader()
 {
     if (!glfwInit()) {
         uni::log(uni::LOG_FAIL, "GLFW init failed");
@@ -41,7 +46,7 @@ unigl::Window::Window(unsigned const int w, unsigned const int h)
 
     glfwMakeContextCurrent(GLFwindow);
     glfwSwapInterval(1);
-    uni::log(uni::LOG_INFO, "Window running with Vsync", "\n\t- (...FLAG_VSYNC_ON)");
+    uni::log(uni::LOG_INFO, "Window running with Vsync", "\n\t - (...FLAG_VSYNC_ON)");
 
     glewExperimental = GL_TRUE;
     if (glewInit() != GLEW_OK) {
@@ -49,12 +54,18 @@ unigl::Window::Window(unsigned const int w, unsigned const int h)
         glfwTerminate();
         return;
     }
+    uni::log(uni::LOG_INFO, "GLEW succesfully inited");
     initGL();
 }
 
 unigl::Window::Window(unsigned const int w, unsigned const int h, const std::string& title, unsigned int flags)
-    : isOpen(true), width(w), height(h), title(title), flags(flags),
-    GLFwindow(nullptr)
+    : isOpen(true)
+    , width(w)
+    , height(h)
+    , title(title)
+    , flags(flags)
+    , GLFwindow(nullptr)
+    //, defaultShader()
 {
     if (!glfwInit()) {
         uni::log(uni::LOG_FAIL, "GLFW init failed");
@@ -86,23 +97,16 @@ unigl::Window::Window(unsigned const int w, unsigned const int h, const std::str
     }
     if (flags & WINDOW_FLAG_VSYNC_ON) {
         glfwSwapInterval(1);
-        uni::log(uni::LOG_INFO, "Window running with Vsync", "\n\t- (...FLAG_VSYNC_ON)");
+        uni::log(uni::LOG_INFO, "Window running with Vsync", "\n\t - (...FLAG_VSYNC_ON)");
     }
     else {
         glfwSwapInterval(0);
     }
+
     initGL();
 }
 
 void unigl::Window::initGL() {
-    // Shaders
-    // 
-    defaultShader = Shader("VertexShader.vert", "FragmentShader.frag");
-    if (!defaultShader.valid()) {
-        uni::log(uni::LOG_FAIL, "Shader doesn't valid");
-        return;
-    }
-
     // 2. VAO + VBO
     glGenVertexArrays(1, &vao);
     glGenBuffers(1, &vbo);
@@ -126,6 +130,17 @@ void unigl::Window::initGL() {
 
     textureReady = true;
     uni::log(uni::LOG_INFO, "GL inited");
+
+    // Shaders
+    defaultShader = Shader("VertexShader.vert", "FragmentShader.frag");
+    if (!defaultShader.valid()) {
+        uni::log(uni::LOG_FAIL, "Shader doesn't valid");
+        return;
+    }
+    uni::log(uni::LOG_INFO, "Default shader loaded by path:", 
+        "\n\t - vert: ", defaultShader.getShaderVsPath(), 
+        "\n\t - frag: ", defaultShader.getShaderFsPath()
+    );
 }
 
 void unigl::Window::resize() {
@@ -174,16 +189,20 @@ void unigl::Window::close() {
     uni::log(uni::LOG_INFO, "Window close called");
     if (textureReady) {
         glDeleteVertexArrays(1, &vao);
+        uni::log(uni::LOG_INFO, "GL buffer VAO deleted");
+
         glDeleteBuffers(1, &vbo);
-        textureReady = false;
+        uni::log(uni::LOG_INFO, "GL buffer VBO deleted");
+        textureReady = false;        
     }
     if (GLFwindow) {
         glfwDestroyWindow(GLFwindow);
+        uni::log(uni::LOG_INFO, "GLFW Window destroied");
         GLFwindow = nullptr;
     }
     isOpen = false;
     glfwTerminate();
-    uni::log(uni::LOG_INFO, "Window destroied");
+    uni::log(uni::LOG_INFO, "GLFW terminated");
 }
 
 bool unigl::Window::shouldClose() {
