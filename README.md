@@ -3,7 +3,7 @@
 Минималистичная C++17-обёртка над GLEW и GLFW для рисования 2D-примитивов
 (линии, треугольники, прямоугольники) в окне OpenGL 3.3 Core.
 
-`unigl` — часть экосистемы [uni](https://github.com/logokrafting-beep/uni)
+`unigl` — часть экосистемы [uni](https://github.com/logokrafting-beep/uni "github.com/logokrafting-beep/uni")
 и использует её модули `uni_log.h` и `uni_meta.h`.
 
 ## Возможности
@@ -14,6 +14,7 @@
 - Векторы `Vector2/3/4`, матрицы `Matrix2/3/4`, `Pair`
 - Встроенный логгер (`uni::log`, `uni::Log`) с уровнями и фильтром
 - Замер времени кадра: `window.getFrameTime()`
+- Шейдеры `Shader` вешинный и фрагментный
 
 ## Требования
 
@@ -21,7 +22,7 @@
 - **GLEW** и **GLFW3**
 - OpenGL 3.3 Core (драйвер видеокарты)
 
-> **Проверено на:** Windows 10/11 (MSVC 2022), Linux (GCC 13).
+> **Проверено на:** Windows 10/11 (MSVC 2022).
 > Другие конфигурации не тестировались.
 
 ## Установка
@@ -101,6 +102,7 @@ int main() {
 | `unigl::Vector2/3/4<T>` | Алгебраические векторы |
 | `unigl::Color{r,g,b,a}` | RGBA8-цвет |
 | `unigl::blend(c1, c2, t)` | Линейное смешивание цветов |
+| `unigl::Shader("Vs.vert", "Fs.frag")`| Инициализация шейдера|
 
 ## Логирование
 
@@ -120,14 +122,20 @@ uni::Log("[IMAGE]", " : saved");      // легаси-формат
 ## Структура репозитория
 
 ```
-unigl.h              — публичный API (окно, примитивы, математика)
-uni_log.h            — логгер
-uni_meta.h           — версия и переключатели (UNI_NO_LOG и др.)
-VertexShader.vert    — вершинный шейдер (NDC из пикселей)
-FragmentShader.frag  — фрагментный шейдер (uColor)
-unigl.dll            — собранная библиотека (Windows x64, MSVC 2022)
-unigl.lib            — импорт-библиотека для MSVC
-LICENSE              — MIT
+Headers
+|---unigl.h              — публичный API (окно, примитивы, математика)
+|---uni_log.h            — логгер
+|---uni_meta.h           — версия и переключатели (UNI_NO_LOG и др.)
+|
+Lib
+|---unigl.dll            — собранная библиотека (Windows x64, MSVC 2022)
+|---unigl.lib            — импорт-библиотека для MSVC
+|---LICENSE              — MIT
+|
+Шейдеры
+|---VertexShader.vert    — вершинный шейдер (NDC из пикселей)
+|---FragmentShader.frag  — фрагментный шейдер (uColor)
+|---Test.frag            — тестовый фрагментный шейдер
 ```
 
 ## Известные проблемы
