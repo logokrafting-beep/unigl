@@ -1,14 +1,18 @@
 #pragma once
-
 #include <GL/glew.h>
 #include <GLFW/glfw3.h>
 
-#include <vector>
 #include <cmath>
-#include <cstdint>
 #include <algorithm>
+
 #include <iostream>
+#include <fstream>
+#include <sstream>
+
 #include <string>
+#include <cstdint>
+#include <vector>
+
 #include <chrono>
 
 #include "uni_meta.h"
@@ -16,6 +20,13 @@
 
 using ChronoTimePoint = std::chrono::steady_clock::time_point;
 using ChronoSteadyClock = std::chrono::steady_clock;
+
+enum WindowConfigFlags {
+    WINDOW_FLAG_NONE = 0,
+    WINDOW_FLAG_VSYNC_ON = 1u << 0,
+    WINDOW_FLAG_ADAPTIVE_RESIZING = 2u << 1,
+    WINDOW_FLAG_ALPHA_CHANNEL = 3u << 2,
+};
 
 namespace unigl {
     class Window;
@@ -51,21 +62,21 @@ namespace unigl {
             return Vector2<T>{ x / other.x, y / other.y };
         }
 
-        inline Vector2<T> operator+=(Vector2<T>& other) {
+        inline Vector2<T>& operator+=(const Vector2<T>& other) {
             x += other.x; y += other.y;
-            return this;
+            return *this;
         }
-        inline Vector2<T> operator-=(Vector2<T>& other) {
+        inline Vector2<T>& operator-=(const Vector2<T>& other) {
             x -= other.x; y -= other.y;
-            return this;
+            return *this;
         }
-        inline Vector2<T> operator*=(Vector2<T>& other) {
+        inline Vector2<T>& operator*=(const Vector2<T>& other) {
             x *= other.x; y *= other.y;
-            return this;
+            return *this;
         }
-        inline Vector2<T> operator/=(Vector2<T>& other) {
+        inline Vector2<T>& operator/=(const Vector2<T>& other) {
             x /= other.x; y /= other.y;
-            return this;
+            return *this;
         }
     };
 
@@ -168,10 +179,34 @@ namespace unigl {
     /// Simple color mixing using simple average
     Color blend(const Color& c1, const Color& c2);
 
-    enum WindowConfigFlags {
-        WINDOW_FLAG_NONE = 0,
-        WINDOW_FLAG_VSYNC_ON = 1u << 0,
-        WINDOW_FLAG_ADAPTIVE_RESIZING = 2u << 1,
+
+    /// Load from file to string (using in shaders loading)
+    std::string loadFile(const std::string& path);
+    
+    /// 
+    struct Shader {
+        GLuint program = 0;
+
+        Shader() = default;
+        Shader(const std::string& vsPath, const std::string& fsPath);
+        ~Shader();
+
+        Shader(const Shader&) = delete;
+        Shader& operator=(const Shader&) = delete;
+        Shader(Shader&& other) noexcept;
+        Shader& operator=(Shader&& other) noexcept;
+
+        bool valid() const { return program != 0; }
+        void use() const { glUseProgram(program); }
+
+        // uniform-хелперы
+        void setFloat(const char* name, float v) const;
+        void setVec2(const char* name, float x, float y) const;
+        void setVec3(const char* name, float x, float y, float z) const;
+        void setVec4(const char* name, float x, float y, float z, float w) const;
+        void setColor(const char* name, const Color& c) const;
+
+        GLint uniformLocation(const char* name) const;
     };
 
     GLuint compileShader(GLenum type, const char* src);
@@ -181,6 +216,7 @@ namespace unigl {
     public:
         virtual ~Drawable() = default;
         virtual void draw(Window& window) const = 0;
+        Shader* shader = nullptr;
     };
 
     class Line : public Drawable {
@@ -223,7 +259,7 @@ namespace unigl {
     public:
         Window() = default;
         Window(unsigned const int w, unsigned const int h);
-        Window(unsigned const int w, unsigned const int h, const std::string& title, unsigned int flags = WINDOW_FLAG_NONE);
+        Window(unsigned const int w, unsigned const int h, const std::string& title, unsigned int flags);
 
         void update();
 
@@ -239,13 +275,15 @@ namespace unigl {
 
         inline int getWidth() const { return width; }
         inline int getHeight() const { return height; }
-        inline float getFrameTime() const { return frameTime; }
 
+        //inline GLuint getProgram() const { return program; }
         inline GLuint getVao() const { return vao; }
         inline GLuint getVbo() const { return vbo; }
-        inline GLuint getProgram() const { return program; }
-        inline GLint  getColorLoc() const { return colorLoc; }
-        inline GLint  getResLoc() const { return resLoc; }
+
+        inline Shader& getDefaultShader() { return defaultShader; }
+
+        inline float getFrameTime() const { return frameTime; }
+        
     private:
         void setFrameStartTime();
         void setFrameEndTime();
@@ -259,11 +297,11 @@ namespace unigl {
         unsigned int flags;
         bool isOpen;
 
-        GLuint program = 0;
+        //GLuint program = 0;
         GLuint vao = 0;
         GLuint vbo = 0;
-        GLint resLoc = -1;
-        GLint colorLoc = -1;
+
+        Shader defaultShader;
 
         ChronoTimePoint frameStartTime;
         ChronoTimePoint frameEndTime;

@@ -96,20 +96,12 @@ unigl::Window::Window(unsigned const int w, unsigned const int h, const std::str
 
 void unigl::Window::initGL() {
     // Shaders
-    std::string vsSrc = loadFile("VertexShader.vert");
-    std::string fsSrc = loadFile("FragmentShader.frag");
-
-    program = createProgram(vsSrc.c_str(), fsSrc.c_str());
-    if (!program) {
-        uni::log(uni::LOG_FAIL, "Program creation failed");
+    // 
+    defaultShader = Shader("VertexShader.vert", "FragmentShader.frag");
+    if (!defaultShader.valid()) {
+        uni::log(uni::LOG_FAIL, "Shader doesn't valid");
         return;
     }
-
-    resLoc = glGetUniformLocation(program, "uResolution");
-    colorLoc = glGetUniformLocation(program, "uColor");
-
-    if (resLoc == -1)   uni::log(uni::LOG_FAIL, "uResolution not found");
-    if (colorLoc == -1) uni::log(uni::LOG_FAIL, "uColor not found");
 
     // 2. VAO + VBO
     glGenVertexArrays(1, &vao);
@@ -125,6 +117,13 @@ void unigl::Window::initGL() {
     glBindVertexArray(0);
     glViewport(0, 0, width, height);
 
+    if (flags & WINDOW_FLAG_ALPHA_CHANNEL){
+        // Set up alpha channel
+        glEnable(GL_BLEND);
+        glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
+        uni::log(uni::LOG_INFO, "GL running with alpha channel", "\n\t - (...FLAG_ALPHA)");
+    }
+
     textureReady = true;
     uni::log(uni::LOG_INFO, "GL inited");
 }
@@ -134,6 +133,7 @@ void unigl::Window::resize() {
         int w, h; glfwGetWindowSize(GLFwindow, &w, &h);
 
         if (width != w || height != h) {
+            // without setWindowSize by GL??
             glfwSetWindowSize(GLFwindow, w, h);
             glViewport(0, 0, w, h);
             width = w; height = h;
@@ -175,7 +175,6 @@ void unigl::Window::close() {
     if (textureReady) {
         glDeleteVertexArrays(1, &vao);
         glDeleteBuffers(1, &vbo);
-        glDeleteProgram(program);
         textureReady = false;
     }
     if (GLFwindow) {
