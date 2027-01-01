@@ -274,7 +274,7 @@ namespace unigl {
         Window() = default;
         Window(unsigned const int w, unsigned const int h);
         Window(unsigned const int w, unsigned const int h, const std::string& title, unsigned int flags);
-        //~Window();
+        ~Window();
 
         void update();
 
@@ -312,6 +312,7 @@ namespace unigl {
         std::string title;
         unsigned int flags;
         bool isOpen;
+        bool glwf;
 
         GLuint vao = 0;
         GLuint vbo = 0;

@@ -21,12 +21,13 @@ unigl::Window::Window(unsigned const int w, unsigned const int h)
     , title("UNIGL Renderer")
     , flags(WINDOW_FLAG_NONE)
     , GLFwindow(nullptr)
-    //, defaultShader()
+    , glwf(false)
 {
     if (!glfwInit()) {
         uni::log(uni::LOG_FAIL, "GLFW init failed");
         return;
     }
+    glwf = true;
     uni::log(uni::LOG_INFO, "GLFW succesfully inited");
 
     glfwWindowHint(GLFW_CONTEXT_VERSION_MAJOR, 3);
@@ -64,13 +65,14 @@ unigl::Window::Window(unsigned const int w, unsigned const int h, const std::str
     , height(h)
     , title(title)
     , flags(flags)
-    , GLFwindow(nullptr)
-    //, defaultShader()
+    , GLFwindow(nullptr) 
+    , glwf(false)
 {
     if (!glfwInit()) {
         uni::log(uni::LOG_FAIL, "GLFW init failed");
         return;
     }
+    glwf = true;
     uni::log(uni::LOG_INFO, "GLFW succesfully inited");
 
     glfwWindowHint(GLFW_CONTEXT_VERSION_MAJOR, 3);
@@ -104,6 +106,10 @@ unigl::Window::Window(unsigned const int w, unsigned const int h, const std::str
     }
 
     initGL();
+}
+
+unigl::Window::~Window() {
+    close();
 }
 
 void unigl::Window::initGL() {
@@ -199,10 +205,13 @@ void unigl::Window::close() {
         glfwDestroyWindow(GLFwindow);
         uni::log(uni::LOG_INFO, "GLFW Window destroied");
         GLFwindow = nullptr;
-    }
+    }   
+    if (glwf) {
+        glfwTerminate();
+        glwf = false;
+        uni::log(uni::LOG_INFO, "GLFW terminated");
+    }   
     isOpen = false;
-    glfwTerminate();
-    uni::log(uni::LOG_INFO, "GLFW terminated");
 }
 
 bool unigl::Window::shouldClose() {

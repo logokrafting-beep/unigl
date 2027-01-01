@@ -9,8 +9,8 @@
 
 #define UNIGL_VERSION_MAJOR 1
 #define UNIGL_VERSION_MINOR 0
-#define UNIGL_VERSION_PATCH 2
-#define UNIGL_VERSION_STRING "v1.0.2"
+#define UNIGL_VERSION_PATCH 3
+#define UNIGL_VERSION_STRING "v1.0.3"
 
 // --- language level -------------------------------------------------
 #if defined(_MSVC_LANG)

@@ -9,9 +9,9 @@ void main() {
   float g = gl_FragCoord.y / uResolution.y;
   float b = 1.0 - gl_FragCoord.x / uResolution.x;
   
-  float t1 = sin(uTime) * 0.5 + 0.5;
-  float t2 = cos(uTime) * 0.5 + 0.5;
-  float t3 = sin(sin(uTime) + cos(uTime)) * 0.5 + 0.5;
+  float t1 = sin(uTime + 3.141592) * 0.5 + 0.5;
+  float t2 = sin(sin(uTime) + cos(uTime)) * 0.5 + 0.5;
+  float t3 = sin(uTime) * 0.5 + 0.5;
   
   r *= t1;
   g *= t2;
